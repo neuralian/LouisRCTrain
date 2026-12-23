@@ -28,9 +28,9 @@ const int WHISTLE_PWM_HZ = 25000;           // volume chopping rate; also the mo
 const float WHISTLE_WOBBLE_HZ = 8;     // vibrato depth, +/- Hz (0 = steady note)
 const float WHISTLE_WOBBLE_RATE = 0.05f; // vibrato speed, radians per ms (0.03 is about 5 per second)
 
-const int MIN_SPEED = 40;
-const int MAX_SPEED = 200;
-const int SPEED_STEP = 10;
+const int MIN_SPEED = 100;
+const int MAX_SPEED = 180;
+const int SPEED_STEP = 70;
 
 int MotorSpeed = 0;
 bool Forward = true;
