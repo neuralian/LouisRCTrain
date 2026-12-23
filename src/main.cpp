@@ -9,6 +9,8 @@
 #define LED_PIN 12
 #define NUM_PIXELS 1
 
+const int POWER_LED = D3;   // red through-hole LED, always on (power indicator)
+
 const int MOTOR_IN1 = D6;
 const int MOTOR_IN2 = D7;
 
@@ -207,6 +209,9 @@ void setup()
 
     pinMode(LED_POWER, OUTPUT);
     digitalWrite(LED_POWER, HIGH);
+
+    pinMode(POWER_LED, OUTPUT);
+    digitalWrite(POWER_LED, HIGH);
 
     pixel.begin();
     pixel.setBrightness(50);

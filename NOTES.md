@@ -1,8 +1,12 @@
-# Louis RC Train: Version 1 complete (22 December 2026)
+# Louis RC Train: Version 1 complete (22 December 2026); resume point updated 24 December 2026
 
 A remote-controlled toy train. An XIAO RP2040 reads an IR remote and drives the train
 motor through a DRV8833. Whistle on a buzzer. Everything below works and was tested on
 the real hardware.
+
+State at 24 December 2026 (red power LED on D3 added and uploaded, not yet tested in the train): train is partly assembled (buck-boost with a power switch
+between battery and buck-boost, XIAO on its 5 V pin). Speed range retuned for the real
+train and pushed to GitHub (https://github.com/neuralian/LouisRCTrain, branch `main`).
 
 Older background (wiring, button codes, controls): `Arduino/Louis_RCTrain_Project_Summary.md`.
 That summary lists LEFT as 0x0B; this remote sends 0x08 (the header file is correct).
@@ -20,8 +24,7 @@ The `Arduino/` folder holds the original Arduino IDE sketches (the PlatformIO po
    uploading (it holds the port, normally COM4).
 4. Unplug the battery or buck-boost from the XIAO's 5 V pin before using USB for a long
    session, so the two supplies don't fight.
-5. The code in `src/main.cpp` may be newer than what is on the board (the whistle
-   constants were still being tuned at the end). Upload once to be sure.
+5. The code in `src/main.cpp` may be newer than what is on the board. Upload once to be sure.
 
 ## Hardware
 
@@ -32,9 +35,10 @@ The `Arduino/` folder holds the original Arduino IDE sketches (the PlatformIO po
 | DRV8833, motor channel | IN1 from D6, IN2 from D7, motor on OUT1/OUT2 |
 | DRV8833, buzzer channel | IN3 from D4, IN4 from D5, buzzer on OUT3/OUT4 |
 | Buzzer | CMT-1285C-035 magnetic buzzer, across OUT3/OUT4 (polarity doesn't matter) |
-| Power | 2S Li battery into a buck-boost set to about 5.1 V; feeds the XIAO and the DRV8833 |
+| Power | 2S Li battery, then a power switch, then a buck-boost set to about 5.1 V; feeds the XIAO (5V pin) and the DRV8833 |
 | Ground | All grounds joined (battery, buck-boost, DRV8833, XIAO, IR receiver) |
-| Spare | D3 is free. A 100 to 470 uF capacitor across the DRV8833 supply is recommended |
+| Power LED | Red 5 mm through-hole LED, always on: D3 to 330 ohm resistor to LED anode (long lead), cathode (short lead, flat side) to GND |
+| Spare | D3 is now the power LED. A 100 to 470 uF capacitor across the DRV8833 supply is recommended |
 
 The on-board RGB LED shows state: red stopped, green forward, blue reverse.
 
@@ -42,8 +46,8 @@ The on-board RGB LED shows state: red stopped, green forward, blue reverse.
 
 | Button | Code | Action |
 |---|---|---|
-| UP | 0x18 | Faster (40 first, then +10 up to 200) |
-| DOWN | 0x52 | Slower (down to 0) |
+| UP | 0x18 | Faster (100 first, then +70, capped at 180: 100, 170, 180) |
+| DOWN | 0x52 | Slower (-70 per press; at or below 100 it stops) |
 | RIGHT | 0x5A | Forward |
 | LEFT | 0x08 | Reverse |
 | OK | 0x1C | Stop |
@@ -89,9 +93,10 @@ Settings (constants at the top of `src/main.cpp`), values as of the end of this 
 ## Known loose ends
 
 - A temporary `Cmd: 0x..` serial print is still in `loop()` (harmless; for button testing).
-- Speed steps are +10 per press, so reaching full speed takes about 16 presses. A slow
-  auto-repeat for a held UP/DOWN would help.
-- Not under version control; the folder lives in OneDrive. `git init` if you want history.
+- Speed constants are `MIN_SPEED` 100, `MAX_SPEED` 180, `SPEED_STEP` 70 (retuned for the
+  partly assembled train; revisit once fully assembled with load). Stepping down from 180
+  gives 110, then 40 (below `MIN_SPEED`, may stall) before 0.
+- Under git, pushed to GitHub (see above); the folder also lives in OneDrive.
 
 ## Old XIAO board: set aside
 
